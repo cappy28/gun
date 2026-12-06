@@ -1,0 +1,11 @@
+Kickback Dash - version locale autonome (essai V5)
+
+Publiez le contenu de ce dossier a la racine de GitHub Pages.
+Le dossier Build doit garder exactement cette casse.
+
+Le SDK promotionnel GMSoft et Firebase Analytics ont ete desactives pour eviter
+la page Play Game / redirection externe et retirer la configuration Firebase
+recuperee du site original. Le jeu Unity reste charge depuis les fichiers locaux.
+
+Cette version est experimentale : si le jeu utilise des fonctions du SDK,
+une erreur JavaScript peut encore apparaitre.
