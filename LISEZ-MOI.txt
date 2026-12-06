@@ -1,0 +1,1 @@
+Déployer le contenu de cette archive à la racine du dépôt GitHub Pages. Conserver exactement la casse Build et les extensions .unityweb.

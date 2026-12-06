@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101114"><title>Kickback Dash — version locale</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101114;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}#app{position:fixed;inset:0;display:flex;flex-direction:column;background:#101114}header{height:42px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.04em;background:#17191e;border-bottom:1px solid #2b2e36;padding-top:env(safe-area-inset-top)}#game-wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}#unity-canvas{width:100%;height:100%;display:block;background:#17191e;outline:none;touch-action:none}#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101114;z-index:5;padding:24px;text-align:center}#bar{width:min(300px,80vw);height:8px;background:#30333c;border-radius:20px;overflow:hidden}#progress{height:100%;width:0;background:#80d64b;transition:width .15s}#status{font-size:14px;color:#c5c8d0}#error{max-width:620px;color:#ff9b9b;font-size:13px;white-space:pre-wrap;display:none;text-align:left}footer{height:20px;flex:none;text-align:center;color:#777b86;font-size:10px;padding-bottom:env(safe-area-inset-bottom)}@media(orientation:landscape){header{height:28px}footer{height:14px}}
+</style></head><body><div id="app"><header>KICKBACK DASH</header><main id="game-wrap"><canvas id="unity-canvas" tabindex="0"></canvas><div id="loading"><strong>CHARGEMENT DE KICKBACK DASH</strong><div id="bar"><div id="progress"></div></div><div id="status">Initialisation…</div><div id="error"></div></div></main><footer>Version locale — fichiers Unity récupérés depuis le jeu</footer></div>
+<script>
+(()=>{
+ const build='Build/';
+ const status=document.getElementById('status'),progress=document.getElementById('progress'),loading=document.getElementById('loading'),errorBox=document.getElementById('error'),canvas=document.getElementById('unity-canvas');
+ const config={
+  dataUrl:build+'kickback-dash-v25082801.data.unityweb',
+  frameworkUrl:build+'kickback-dash-v25082801.framework.js.unityweb',
+  codeUrl:build+'kickback-dash-v25082801.wasm.unityweb',
+  streamingAssetsUrl:'StreamingAssets',
+  companyName:'azgames.io',productName:'Kickback Dash',productVersion:'25082801'
+ };
+ function showError(err){status.textContent='Erreur au démarrage';errorBox.style.display='block';errorBox.textContent=String(err&&err.stack||err);}
+ window.addEventListener('error',e=>showError(e.message+' ('+(e.filename||'')+':'+(e.lineno||'')+')'));
+ window.addEventListener('unhandledrejection',e=>showError(e.reason));
+ const script=document.createElement('script');script.src=build+'kickback-dash-v25082801.loader.js';
+ script.onload=()=>{
+  if(typeof createUnityInstance!=='function'){showError('Fonction createUnityInstance introuvable dans le loader.');return;}
+  createUnityInstance(canvas,config,p=>{progress.style.width=(p*100)+'%';status.textContent='Chargement : '+Math.round(p*100)+'%';})
+   .then(instance=>{window.unityInstance=instance;status.textContent='Jeu prêt';setTimeout(()=>loading.style.display='none',500);})
+   .catch(showError);
+ };
+ script.onerror=()=>showError('Impossible de charger le loader : '+new URL(script.src,location.href).href);
+ document.body.appendChild(script);canvas.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+</script></body></html>
