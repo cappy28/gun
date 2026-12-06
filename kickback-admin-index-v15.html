@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<?xml encoding="UTF-8">
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; connect-src 'self' https://event.azgame.io https://*.firebaseio.com https://*.googleapis.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; frame-src 'self' blob: data:;">
+  <title>Kickback Dash — Lucas</title>
+  <link rel="stylesheet" href="css/game.css">
+  <link href="css/css2.css" rel="stylesheet">
+  <style>
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+    #unity-container{position:fixed!important;inset:0;width:100vw;height:100vh;height:100dvh;background:#000}
+    #unity-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;background:#000}
+    #debug-errors{display:none!important}
+    #creator-credit{position:fixed;z-index:9000;top:14px;left:50%;transform:translateX(-50%);padding:8px 13px;border:1px solid #ffffff35;border-radius:999px;background:#10131bd9;color:#fff;font:600 12px/1.2 Arial,sans-serif;letter-spacing:.25px;pointer-events:none;opacity:1;transition:opacity .7s}
+    #creator-credit.kd-fade{opacity:0}
+    #kd-admin-backdrop{display:none;position:fixed;z-index:10000;inset:0;align-items:center;justify-content:center;padding:14px;background:#070a12c9;backdrop-filter:blur(8px);font-family:Arial,sans-serif;color:#f5f7fb}
+    #kd-admin-backdrop.kd-open{display:flex}
+    .kd-shell{position:relative;width:min(100%,470px);max-height:92dvh;overflow:auto;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(160deg,#1c2433,#10151f 70%);box-shadow:0 24px 80px #000a;padding:22px}
+    .kd-close{position:absolute;right:14px;top:12px;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff14;color:#fff;font-size:23px;cursor:pointer}
+    .kd-brand{font-size:11px;font-weight:900;letter-spacing:2px;color:#aab7ca}
+    .kd-brand b{color:#fff}
+    .kd-kicker{margin:24px 0 7px;color:#91a5ff;font-size:10px;font-weight:900;letter-spacing:2px}
+    .kd-shell h2{margin:0 0 7px;font-size:27px}
+    .kd-sub{margin:0;color:#a8b2c2;font-size:13px;line-height:1.45}
+    .kd-pin-dots{display:flex;justify-content:center;gap:14px;margin:22px 0}
+    .kd-pin-dots i{width:12px;height:12px;border:2px solid #758198;border-radius:50%}
+    .kd-pin-dots i.on{background:#91a5ff;border-color:#91a5ff}
+    .kd-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:290px;margin:auto}
+    .kd-pad button{height:47px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff0d;color:#fff;font-size:17px;font-weight:800}
+    .kd-error{height:18px;text-align:center;color:#ff8c9a;font-size:12px;margin:12px 0 0}
+    .kd-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:17px 0}
+    .kd-stat,.kd-card{border:1px solid #ffffff16;border-radius:14px;background:#ffffff09;padding:13px}
+    .kd-stat small,.kd-label{display:block;color:#9eabc0;font-size:9px;font-weight:900;letter-spacing:1.3px}
+    .kd-stat strong{display:block;margin-top:5px;font-size:22px}
+    .kd-card{margin-top:10px}
+    .kd-card h3{margin:0 0 6px;font-size:14px}
+    .kd-card p{margin:0;color:#aab5c5;font-size:11px;line-height:1.45}
+    .kd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+    .kd-btn{border:0;border-radius:11px;padding:10px 13px;background:#8295ff;color:#101626;font-weight:900;font-size:11px;cursor:pointer}
+    .kd-btn.secondary{background:#ffffff12;color:#e8edf7;border:1px solid #ffffff1a}
+    .kd-btn:disabled{opacity:.42;cursor:not-allowed}
+    .kd-status{font-size:10px;color:#ffc978;font-weight:800}
+    #kd-secret-toast{position:fixed;z-index:12000;left:50%;top:18px;transform:translate(-50%,-18px) scale(.96);width:min(92vw,390px);padding:15px 17px;border:1px solid #ffffff35;border-radius:16px;background:linear-gradient(135deg,#242d45f5,#111827f5);box-shadow:0 16px 50px #000b;color:#fff;text-align:center;font:800 14px/1.35 Arial,sans-serif;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+    #kd-secret-toast.kd-show{opacity:1;transform:translate(-50%,0) scale(1)}
+    #kd-secret-toast small{display:block;margin-top:5px;color:#aab8d5;font-size:10px;font-weight:600}
+    .kd-biome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:11px}
+    .kd-biome{padding:9px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff08}
+    .kd-biome b{display:block;font-size:11px;color:#f4f6ff}
+    .kd-biome small{display:block;margin-top:3px;color:#9eabc0;font-size:9px}
+    .kd-wheel{width:174px;height:174px;border-radius:50%;margin:15px auto;background:conic-gradient(#7e91ff 0 45deg,#f3b95f 45deg 90deg,#4dc6a5 90deg 135deg,#d47de8 135deg 180deg,#7e91ff 180deg 225deg,#f3b95f 225deg 270deg,#4dc6a5 270deg 315deg,#d47de8 315deg);border:7px solid #f4f6ff;box-shadow:0 8px 25px #0007;position:relative;transition:transform 2.8s cubic-bezier(.12,.75,.12,1)}
+    .kd-wheel:after{content:"";position:absolute;left:50%;top:50%;width:35px;height:35px;transform:translate(-50%,-50%);border-radius:50%;background:#111827;border:3px solid #fff}
+    .kd-result{text-align:center;min-height:18px;color:#dce4ff;font-size:12px;font-weight:800}
+    .kd-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff16;margin-top:17px;padding-top:13px;color:#7f8ba0;font-size:9px;letter-spacing:1px}
+
+    #kd-arcade{display:none;position:fixed;z-index:11000;inset:0;background:radial-gradient(circle at 50% 10%,#253b65f5,#080d18f8 65%);color:#fff;font-family:Arial,sans-serif;overflow:auto;padding:16px}
+    #kd-arcade.kd-open{display:block}
+    .ka-wrap{width:min(100%,560px);margin:0 auto;padding:10px 0 30px}
+    .ka-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .ka-tag{font-size:10px;letter-spacing:2px;color:#aab8d5;font-weight:900}
+    .ka-title{font-size:29px;font-weight:1000;margin:7px 0}
+    .ka-sub{font-size:12px;color:#b5c3dc;line-height:1.45;margin:0 0 16px}
+    .ka-close{border:1px solid #ffffff25;background:#ffffff12;color:white;border-radius:12px;padding:10px 13px;font-weight:900}
+    .ka-games{display:grid;grid-template-columns:1fr;gap:10px}
+    .ka-game{border:1px solid #ffffff20;background:linear-gradient(135deg,#ffffff13,#ffffff06);border-radius:16px;padding:14px}
+    .ka-game h3{margin:0 0 5px;font-size:16px}
+    .ka-game p{margin:0;color:#aebbd2;font-size:11px;line-height:1.4}
+    .ka-game button,.ka-action{margin-top:11px;border:0;border-radius:10px;padding:10px 14px;background:#91a5ff;color:#101626;font-weight:1000;font-size:11px}
+    .ka-best{float:right;color:#ffd47c;font-size:10px;font-weight:900}
+    #ka-stage{display:none;margin-top:12px;border:1px solid #ffffff25;border-radius:18px;background:#0b1220;padding:13px}
+    #ka-stage.ka-active{display:block}
+    .ka-stage-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;margin-bottom:10px}
+    .ka-arena{position:relative;width:100%;height:330px;overflow:hidden;border-radius:13px;border:1px solid #ffffff22;background:linear-gradient(#142746,#101827 70%,#1b2434)}
+    .ka-hud{display:flex;justify-content:space-between;gap:8px;margin:9px 0;color:#c6d3ec;font-size:11px;font-weight:900}
+    .ka-controls{display:flex;gap:10px;justify-content:center;margin-top:10px}
+    .ka-controls button{flex:1;max-width:140px;padding:13px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12;color:white;font-size:19px;font-weight:900}
+    .ka-player{position:absolute;bottom:15px;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#9bf4ff,#627fff);box-shadow:0 0 22px #6acbff88;display:flex;align-items:center;justify-content:center;font-size:23px;transform:translateX(-50%)}
+    .ka-rock{position:absolute;width:37px;height:37px;transform:translateX(-50%);border-radius:11px;background:linear-gradient(145deg,#ff9b72,#b92d51);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 15px #ff5b6b66}
+    .ka-target{position:absolute;width:55px;height:55px;border:0;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#ffcf68 14% 34%,#f05c65 36% 62%,#872c55 64%);box-shadow:0 0 20px #ff6a8c99}
+    .ka-meter{height:28px;border-radius:99px;background:linear-gradient(90deg,#ff526b,#ffc65e 42%,#69e7a7 50%,#ffc65e 58%,#ff526b);position:relative;margin:35px 0 12px}
+    .ka-needle{position:absolute;top:-9px;left:0;width:5px;height:46px;border-radius:5px;background:white;box-shadow:0 0 12px white}
+    .ka-center{position:absolute;left:50%;top:-4px;height:36px;width:2px;background:#fff9}
+    .ka-note{text-align:center;color:#bdcbe2;font-size:11px;min-height:17px}
+    @media(min-width:520px){.ka-games{grid-template-columns:1fr 1fr}.ka-game:last-child{grid-column:1/-1}}
+
+
+    #kd-bonus-launch{position:fixed;z-index:9500;right:14px;bottom:14px;border:1px solid #ffffff50;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,#a8b7ff,#6a7fff);color:#101629;font:1000 12px Arial,sans-serif;letter-spacing:.8px;box-shadow:0 8px 30px #0008}
+    #kd-bonus-menu{display:none;position:fixed;z-index:10500;inset:0;padding:16px;align-items:center;justify-content:center;background:#050914df;backdrop-filter:blur(10px);font-family:Arial,sans-serif;color:#fff}
+    #kd-bonus-menu.kb-open{display:flex}
+    .kb-panel{width:min(100%,440px);padding:21px;border:1px solid #ffffff25;border-radius:22px;background:linear-gradient(155deg,#202c48,#0d1424 75%);box-shadow:0 24px 80px #000b}
+    .kb-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .kb-eyebrow{font-size:9px;letter-spacing:2px;color:#aabbe3;font-weight:900}
+    .kb-head h2{margin:5px 0 0;font-size:28px;letter-spacing:.5px}
+    .kb-close{border:1px solid #ffffff2a;border-radius:10px;padding:9px 12px;background:#ffffff12;color:white;font-weight:900}
+    .kb-intro{font-size:12px;line-height:1.5;color:#bac7df;margin:13px 0 17px}
+    .kb-feature{width:100%;display:flex;align-items:center;gap:13px;text-align:left;margin:9px 0;padding:14px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0d;color:#fff}
+    .kb-feature>span:first-child{font-size:25px}.kb-feature>span:nth-child(2){display:grid;gap:4px;flex:1}.kb-feature b{font-size:13px;letter-spacing:.4px}.kb-feature small{font-size:10px;color:#b5c3de}.kb-feature i{font-size:24px;color:#b9c7ff;font-style:normal}
+    #kb-secret-message{min-height:17px;margin-top:12px;text-align:center;color:#ffd98a;font-size:11px;font-weight:800}
+    .kb-footer{margin-top:15px;text-align:center;color:#8091b4;font-size:8px;letter-spacing:1.4px}
+    .ka-bossbar{height:13px;border-radius:99px;background:#ffffff20;overflow:hidden;margin:5px 0 10px}
+    .ka-bossbar>div{height:100%;width:100%;background:linear-gradient(90deg,#ff5472,#ffb25f);transition:width .15s}
+    .ka-boss-actions{display:flex;gap:8px;margin-top:12px}
+    .ka-boss-actions button{flex:1;border:0;border-radius:11px;padding:13px 8px;font-size:12px;font-weight:1000;background:#91a5ff;color:#101626}
+    .ka-boss-actions button:last-child{background:#ff8b79}
+    .ka-boss-warning{min-height:18px;text-align:center;color:#ffc17a;font-size:11px;font-weight:900;margin-top:8px}
+    @media(max-width:420px){#kd-bonus-launch{right:10px;bottom:10px;padding:11px 13px}.kb-panel{padding:17px}}
+
+    @media(max-width:420px){.kd-shell{padding:19px}.kd-shell h2{font-size:24px}}
+  </style>
+  <script>
+    var buildUrl="Build";
+    var loaderUrl=buildUrl+"/kickback-dash-v25082801.loader.js";
+    var config={
+      dataUrl:buildUrl+"/kickback-dash-v25082801.data.unityweb",
+      frameworkUrl:buildUrl+"/kickback-dash-v25082801.framework.js.unityweb",
+      codeUrl:buildUrl+"/kickback-dash-v25082801.wasm.unityweb",
+      streamingAssetsUrl:"25082801/StreamingAssets",
+      companyName:"azgames.io",productName:"Kickback Dash",productVersion:"25082801",
+      pubId:"",gameId:"kickback-dash",eventLog:false,
+      buildAPI:"https://event.azgame.io/apiaz/event",enableMoreGame:"no",
+      enablePromotion:false,gdHost:false,sdkType:"local"
+    };
+  </script>
+  <script id="gmsoft-jssdk"></script>
+</head>
+<body>
+  <div id="creator-credit">Ce jeu a été créé par les soins de Lucas</div>
+  <div id="kd-secret-toast" role="status" aria-live="polite"></div>
+  <div id="debug-errors" role="alert"></div>
+  <div id="unity-container" style="display:none"><canvas id="unity-canvas"></canvas></div>
+  <div id="loadingBlock">
+    <div class="jss31 jss34 jss1">
+      <div style="position:absolute;font-family:Arial;bottom:10px;right:10px;font-size:18px;color:#fff;opacity:.5">25082801</div>
+      <div class="spinner"></div>
+      <div class="jss31 jss34 jss48" style="flex:1 1 0%">
+        <div class="jss32"><div class="jss7 jss9 jss20 jss3"><div class="jss125"><div class="jss123"><img src="images/logo.png"></div></div></div></div>
+      </div>
+      <div class="jss31 jss34" style="flex:3 1 0%">
+        <div class="jss32"><div class="jss31 jss34 jss39 jss50 gameloader">
+          <div class="jss32"><div class="gameloader-game-name">Kickback Dash</div></div>
+          <div class="jss32"><div class="jss32 gameloader-logo"><img id="game-logo" src="images/loading.png"></div></div>
+          <div class="jss32"><div><div class="gameloader-progressbar"><div class="gameloader-progressbar-progress" id="progress_fill" style="width:0%"></div></div><div class="gameloader-progress-info">Game Loading...</div></div></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <button id="kd-bonus-launch" aria-label="Ouvrir le menu bonus">★ BONUS</button>
+  <div id="kd-bonus-menu" aria-hidden="true">
+    <section class="kb-panel" role="dialog" aria-modal="true" aria-label="Menu bonus">
+      <div class="kb-head"><div><div class="kb-eyebrow">KICKBACK DASH · ÉDITION LUCAS</div><h2>ZONE BONUS</h2></div><button id="kb-close" class="kb-close">✕</button></div>
+      <p class="kb-intro">Le jeu principal reste intact. Ici, tu trouveras les défis bonus, les records et quelques surprises.</p>
+      <button class="kb-feature" id="kb-open-arcade"><span>🕹️</span><span><b>ARCADE DU CHAOS</b><small>4 mini-jeux · records · boss final</small></span><i>›</i></button>
+      <button class="kb-feature" id="kb-easter"><span>🥚</span><span><b>SECRET DU DÉVELOPPEUR</b><small>Une surprise aléatoire signée Lucas</small></span><i>›</i></button>
+      <div id="kb-secret-message">Psst… le boss final n'aime pas les bazookas.</div>
+      <div class="kb-footer">FAIT AVEC UN PEU TROP D’IMAGINATION · LUCAS</div>
+    </section>
+  </div>
+
+  <div id="kd-arcade" aria-hidden="true">
+    <div class="ka-wrap">
+      <div class="ka-top"><div><div class="ka-tag">KICKBACK DASH · BONUS SECRET</div><div class="ka-title">ARCADE DU CHAOS</div></div><button class="ka-close" id="ka-close">FERMER ✕</button></div>
+      <p class="ka-sub">Quatre défis rapides, des records sauvegardés sur cet appareil et zéro impact sur ta sauvegarde Unity. Essaie de battre tes propres scores.</p>
+      <div class="ka-games" id="ka-games">
+        <article class="ka-game"><span class="ka-best" id="ka-best-dodge">RECORD : 0</span><h3>☄️ Rocket Run</h3><p>Esquive les roquettes pendant 25 secondes. Déplace-toi sur cinq voies avec les flèches ou les boutons.</p><button data-game="dodge">JOUER</button></article>
+        <article class="ka-game"><span class="ka-best" id="ka-best-pop">RECORD : 0</span><h3>🎯 Bazooka Pop</h3><p>Éclate un maximum de cibles avant qu’elles disparaissent. 20 secondes, pas de pitié.</p><button data-game="pop">JOUER</button></article>
+        <article class="ka-game"><span class="ka-best" id="ka-best-stop">RECORD : 0</span><h3>💥 Stop Bazooka</h3><p>Arrête le viseur au plus près du centre. Cinq tirs : plus tu es précis, plus tu marques.</p><button data-game="stop">JOUER</button></article>
+        <article class="ka-game"><span class="ka-best" id="ka-best-boss">MEILLEUR : --</span><h3>👹 Boss Rush : le dernier biome</h3><p>Affronte le boss final, esquive ses attaques et vide sa barre de vie avant lui. Trois vies, une seule victoire.</p><button data-game="boss">AFFRONTER LE BOSS</button></article>
+      </div>
+      <section id="ka-stage">
+        <div class="ka-stage-head"><span id="ka-game-name">MINI-JEU</span><button class="ka-close" id="ka-back">MENU</button></div>
+        <div class="ka-hud"><span id="ka-score">SCORE : 0</span><span id="ka-time">TEMPS : --</span></div>
+        <div class="ka-arena" id="ka-arena"></div>
+        <div class="ka-controls" id="ka-controls" hidden><button id="ka-left">◀</button><button id="ka-right">▶</button></div>
+        <div class="ka-note" id="ka-note">Prêt ?</div>
+        <div style="text-align:center"><button class="ka-action" id="ka-start">LANCER LE DÉFI</button></div>
+      </section>
+      <p class="ka-sub" style="text-align:center;margin-top:16px">ÉDITION LUCAS · LE VRAI BOSS FINAL, C’EST TON RECORD.</p>
+    </div>
+  </div>
+
+  <div id="kd-admin-backdrop" aria-hidden="true">
+    <section class="kd-shell" role="dialog" aria-modal="true" aria-label="Console administrateur">
+      <button class="kd-close" id="kd-close" aria-label="Fermer">×</button>
+      <div class="kd-brand">KICKBACK DASH <b>· CONSOLE PRIVÉE</b></div>
+      <div id="kd-login">
+        <div class="kd-kicker">ACCÈS ADMINISTRATEUR</div>
+        <h2>Bienvenue Lucas</h2>
+        <p class="kd-sub">Entre ton code à quatre chiffres pour ouvrir les outils.</p>
+        <div class="kd-pin-dots" id="kd-dots"><i></i><i></i><i></i><i></i></div>
+        <div class="kd-pad" id="kd-pad">
+          <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
+          <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
+          <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
+          <button data-a="clear">EFFACER</button><button data-n="0">0</button><button data-a="back">⌫</button>
+        </div>
+        <div class="kd-error" id="kd-pin-error"></div>
+      </div>
+      <div id="kd-dashboard" hidden>
+        <div class="kd-kicker">ESPACE ADMINISTRATEUR</div>
+        <h2>Centre de contrôle</h2>
+        <p class="kd-sub">Le pont avec Unity est actif. Les premières commandes reliées au vrai jeu sont en cours de validation.</p>
+        <div class="kd-stats">
+          <div class="kd-stat"><small>ROUES DISPONIBLES</small><strong id="kd-tickets">1</strong></div>
+          <div class="kd-stat"><small>RÉCOMPENSES GAGNÉES</small><strong id="kd-wins">0</strong></div>
+        </div>
+        <div class="kd-card">
+          <h3>🎡 Roue de récompenses</h3>
+          <p>La roue distribue de l’argent ou sélectionne une arme existante. Le lancement automatique à chaque partie et tous les 500 mètres reste à connecter aux événements internes du jeu.</p>
+          <div class="kd-wheel" id="kd-wheel"></div>
+          <div class="kd-result" id="kd-result">Une roue gratuite est disponible.</div>
+          <div class="kd-row"><span class="kd-status" id="kd-wheel-status">1 tour gratuit</span><button class="kd-btn" id="kd-spin">LANCER LA ROUE</button></div>
+        </div>
+        <div class="kd-card">
+          <h3>🔫 Arsenal</h3>
+          <p>Les 11 armes du jeu ont leurs propres caractéristiques : puissance, cadence et munitions. Choisis une arme précise ou tire-en une au hasard.</p>
+          <div class="kd-row">
+            <select id="kd-skin-choice" aria-label="Choisir une apparence" style="min-width:0;flex:1;padding:10px;border-radius:10px;border:1px solid #ffffff24;background:#202b3d;color:#fff;font-weight:700">
+              <option value="Base">Base</option>
+              <option value="Small">Small</option>
+              <option value="Girly">Girly</option>
+              <option value="Cowboy">Cowboy</option>
+              <option value="SmallBlue">SmallBlue</option>
+              <option value="German">German</option>
+              <option value="Uzi">Uzi</option>
+              <option value="Rifle">Rifle</option>
+              <option value="AK">AK</option>
+              <option value="Shotgun">Shotgun</option>
+              <option value="Bazooka">Bazooka</option>
+            </select>
+            <button class="kd-btn" id="kd-apply-skin">APPLIQUER</button>
+          </div>
+          <div class="kd-row"><button class="kd-btn secondary" id="kd-random-skin">🎲 ARME ALÉATOIRE</button><span class="kd-status" id="kd-skin-status">Choisis une arme.</span></div>
+        </div>
+        <div class="kd-card">
+          <h3>🧪 Diagnostic Unity</h3>
+          <p>Vérifie si le jeu a fini de charger et si le pont SendMessage est disponible. Cela ne garantit pas qu’une méthode particulière acceptera une commande.</p>
+          <div class="kd-row"><span class="kd-status" id="kd-unity-status">Diagnostic non lancé</span><button class="kd-btn secondary" id="kd-unity-check">VÉRIFIER</button></div>
+        </div>
+        <div class="kd-card">
+          <h3>💰 Argent · ∞ M</h3>
+          <p>Un gros ajout d’argent par clic. L’affichage ∞ M représente un stock pratique très élevé, pas une valeur mathématiquement infinie.</p>
+          <div class="kd-row"><span class="kd-status" id="kd-currency-status">Prêt · +1 milliard par clic</span><button class="kd-btn secondary" id="kd-test-currency">+1 000 000 000</button></div>
+        </div>
+        <div class="kd-card">
+          <h3>⭐ Niveau maximum · ∞ M</h3>
+          <p>Envoie jusqu’à 100 demandes pour chacune des quatre améliorations via les méthodes de l’interface originale. Les plafonds intégrés au jeu restent respectés ; les statistiques sans plafond peuvent continuer à monter. Le bouton ajoute d’abord un milliard d’argent pour financer les améliorations.</p>
+          <div class="kd-row"><span class="kd-status" id="kd-max-status">Prêt · 4 améliorations</span><button class="kd-btn" id="kd-max-level">ACTIVER ∞ M</button></div>
+        </div>
+        <div class="kd-card">
+          <h3>💥 Tir traversant</h3>
+          <p>Une balle qui traverse toute la map. Nécessite de modifier les paramètres de projectile et de collision du jeu.</p>
+          <div class="kd-row"><span class="kd-status">Analyse des projectiles à poursuivre</span><button class="kd-btn secondary" disabled>À venir</button></div>
+        </div>
+        <div class="kd-card">
+          <h3>🎲 MODE CHAOS · Arsenal aléatoire</h3>
+          <p>Attribue une arme existante au prochain cycle du jeu. Le choix d'arme utilise la commande ChooseGun déjà testée. Ce bouton ne prétend pas détecter automatiquement chaque nouvelle partie.</p>
+          <div class="kd-row"><span class="kd-status" id="kd-chaos-status">Mode manuel · prêt</span><button class="kd-btn" id="kd-chaos-roll">TIRER UNE ARME</button></div>
+        </div>
+        <div class="kd-card">
+          <h3>🌍 BIOME LAB · Inventaire des ressources</h3>
+          <p>Huit noms d’environnements ont été retrouvés dans les ressources du build. Cette liste est un inventaire : elle ne modifie pas encore la rotation Unity.</p>
+          <div class="kd-biome-grid">
+            <div class="kd-biome"><b>🌱 Grass</b><small>Présent dans le build</small></div>
+            <div class="kd-biome"><b>🏜️ Desert</b><small>Présent dans le build</small></div>
+            <div class="kd-biome"><b>❄️ Ice</b><small>Présent dans le build</small></div>
+            <div class="kd-biome"><b>🌋 Volcano</b><small>Présent dans le build</small></div>
+            <div class="kd-biome"><b>🏝️ Island</b><small>Présent dans le build</small></div>
+            <div class="kd-biome"><b>🌴 Jungle</b><small>Présent dans le build</small></div>
+            <div class="kd-biome"><b>🌊 Sea</b><small>Présent dans le build</small></div>
+            <div class="kd-biome"><b>💗 Girly</b><small>Présent dans le build</small></div>
+          </div>
+          <div class="kd-asset-audit" style="margin-top:12px;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#111a28">
+            <b style="display:block;margin-bottom:7px">🔎 Sous-ressources visuelles retrouvées</b>
+            <small style="display:block;line-height:1.7;color:#c5d0df">Desert_Dune · Grass_Mountain · Ice_1 · Ice_2 · Jungle_1 · Jungle_2 · Sea_1 · Sea_2 · DarkSea · Volcano_1 · Volcano_2 · Girly_Candy_1 · Girly_Candy_2 · Girly_Heart</small>
+          </div>
+          <p style="margin-top:9px">Important : ces noms prouvent la présence de ressources dans le build, pas que chacune correspond à une zone jouable indépendante ni qu'elles sont toutes utilisées dans la rotation.</p>
+          <p style="margin-top:9px">À créer ensuite : Neon City · Alien Planet · Factory · Wasteland. Ces biomes ne sont pas encore présents dans le jeu.</p>
+        </div>
+        <div class="kd-foot"><span>ADMIN LOCAL · 5678</span><button class="kd-btn secondary" id="kd-lock">VERROUILLER</button></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      const $=id=>document.getElementById(id);
+      const backdrop=$('kd-admin-backdrop'),login=$('kd-login'),dash=$('kd-dashboard');
+      let pin='',spinning=false;
+      const key='kdLucasAdmin_v2';
+      const callUnity=(...args)=>{
+        if(!window.kdUnityBridge||!window.kdUnityBridge.ready()) throw new Error('Le jeu Unity n’est pas encore prêt.');
+        return window.kdUnityBridge.send(...args);
+      };
+      $('kd-apply-skin').addEventListener('click',()=>{
+        const skin=$('kd-skin-choice').value;
+        try{
+          callUnity('StatsManager','ChooseGun',skin);
+          $('kd-skin-status').textContent='Choix « '+skin+' » envoyé. Le changement peut être visible après la manche en cours et la récupération.';
+        }catch(error){$('kd-skin-status').textContent=error.message||String(error)}
+      });
+      $('kd-test-currency').addEventListener('click',()=>{
+        try{
+          callUnity('StatsManager','EarnMoney',1000000000);
+          $('kd-currency-status').textContent='+1 000 000 000 envoyé. Vérifie le compteur du jeu.';
+        }catch(error){$('kd-currency-status').textContent=error.message||String(error)}
+      });
+      const kdWeapons=['Base','Small','Girly','Cowboy','SmallBlue','German','Uzi','Rifle','AK','Shotgun','Bazooka'];
+      $('kd-random-skin').addEventListener('click',()=>{
+        const weapon=kdWeapons[Math.floor(Math.random()*kdWeapons.length)];
+        $('kd-skin-choice').value=weapon;
+        try{
+          callUnity('StatsManager','ChooseGun',weapon);
+          $('kd-skin-status').textContent='Arme tirée : '+weapon+' · changement selon le cycle du jeu.';
+        }catch(error){$('kd-skin-status').textContent=error.message||String(error)}
+      });
+      $('kd-chaos-roll').addEventListener('click',()=>{
+        const weapon=kdWeapons[Math.floor(Math.random()*kdWeapons.length)];
+        try{
+          callUnity('StatsManager','ChooseGun',weapon);
+          $('kd-skin-choice').value=weapon;
+          $('kd-chaos-status').textContent='🎲 '+weapon+' sélectionné · applique au prochain cycle du jeu.';
+        }catch(error){$('kd-chaos-status').textContent=error.message||String(error)}
+      });
+      const eggLines=['Lucas a clairement trop de temps libre.','Le bazooka n’est pas une tondeuse.','Achievement débloqué : tu as cliqué quand même.','Le vrai boss final, c’est le retour au biome Grass.','Le développeur décline toute responsabilité en cas de bazookite aiguë.','Erreur 404 : skill introuvable.','Le boss a demandé à parler au directeur.'];
+      $('kb-easter').addEventListener('click',()=>{
+        const line=eggLines[Math.floor(Math.random()*eggLines.length)];
+        $('kb-secret-message').textContent='🥚 '+line;
+      });
+
+      // Arcade locale : mini-jeux HTML superposés au jeu Unity, sans toucher à sa sauvegarde.
+      const arcade=$('kd-arcade'),stage=$('ka-stage'),arena=$('ka-arena'),games=$('ka-games');
+      let arcadeMode='',arcadeScore=0,arcadeTime=0,arcadeLane=2,arcadeTick=null,arcadeSpawn=null,arcadeRound=0,arcadeNeedle=0,arcadeDirection=1,arcadeHits=0;
+      const arcadeBestKey='kdLucasArcadeBest_v1';
+      let arcadeBest={dodge:0,pop:0,stop:0,boss:0};
+      try{arcadeBest={...arcadeBest,...JSON.parse(localStorage.getItem(arcadeBestKey)||'{}')}}catch(e){}
+      function saveArcadeBest(){
+        try{localStorage.setItem(arcadeBestKey,JSON.stringify(arcadeBest))}catch(e){}
+        $('ka-best-dodge').textContent='RECORD : '+(arcadeBest.dodge||0);
+        $('ka-best-pop').textContent='RECORD : '+(arcadeBest.pop||0);
+        $('ka-best-stop').textContent='RECORD : '+(arcadeBest.stop||0);$('ka-best-boss').textContent='MEILLEUR : '+(arcadeBest.boss?'VICTOIRE':'--');
+      }
+      saveArcadeBest();
+      function clearArcadeTimers(){
+        if(arcadeTick)clearInterval(arcadeTick);
+        if(arcadeSpawn)clearInterval(arcadeSpawn);
+        if(bossWarningTimer)clearTimeout(bossWarningTimer);
+        arcadeTick=null;arcadeSpawn=null;bossWarningTimer=null;
+      }
+      function arcadeMenu(){
+        clearArcadeTimers();arcadeMode='';stage.classList.remove('ka-active');games.style.display='grid';
+        $('ka-start').style.display='none';$('ka-controls').hidden=true;$('ka-left').textContent='◀';$('ka-right').textContent='▶';arena.innerHTML='';
+        $('ka-note').textContent='Choisis ton prochain défi.';
+      }
+      function arcadeOpen(){arcade.classList.add('kd-open');arcade.setAttribute('aria-hidden','false');arcadeMenu()}
+      function arcadeClose(){clearArcadeTimers();arcade.classList.remove('kd-open');arcade.setAttribute('aria-hidden','true')}
+      const bonusMenu=$('kd-bonus-menu');
+      function openBonusMenu(){bonusMenu.classList.add('kb-open');bonusMenu.setAttribute('aria-hidden','false')}
+      function closeBonusMenu(){bonusMenu.classList.remove('kb-open');bonusMenu.setAttribute('aria-hidden','true')}
+      $('kd-bonus-launch').addEventListener('click',openBonusMenu);
+      $('kb-close').addEventListener('click',closeBonusMenu);
+      $('kb-open-arcade').addEventListener('click',()=>{closeBonusMenu();arcadeOpen()});
+      $('ka-close').addEventListener('click',arcadeClose);
+      bonusMenu.addEventListener('click',e=>{if(e.target===bonusMenu)closeBonusMenu()});
+      $('ka-back').addEventListener('click',arcadeMenu);
+      function showArcadeGame(mode){
+        clearArcadeTimers();arcadeMode=mode;arcadeScore=0;arcadeTime=0;arcadeRound=0;arcadeHits=0;
+        games.style.display='none';stage.classList.add('ka-active');arena.innerHTML='';
+        $('ka-start').style.display='inline-block';$('ka-start').textContent='LANCER LE DÉFI';
+        $('ka-controls').hidden=mode!=='dodge';
+        $('ka-score').textContent='SCORE : 0';$('ka-time').textContent=mode==='stop'?'TIRS : 0/5':mode==='boss'?'BOSS : 100%':'TEMPS : --';
+        $('ka-game-name').textContent=mode==='dodge'?'☄️ ROCKET RUN':mode==='pop'?'🎯 BAZOOKA POP':mode==='boss'?'👹 BOSS RUSH':'💥 STOP BAZOOKA';
+        $('ka-note').textContent=mode==='dodge'?'Survis aux roquettes.':mode==='pop'?'Tape les cibles avant leur disparition.':mode==='boss'?'Le boss t’attend.':'Vise le centre vert.';
+      }
+      function updateArcadeScore(){ $('ka-score').textContent='SCORE : '+arcadeScore; }
+      function finishArcade(){
+        clearArcadeTimers();
+        const old=Number(arcadeBest[arcadeMode])||0;
+        if(arcadeMode==='boss'&&arcadeScore>0){arcadeBest.boss=1;saveArcadeBest();$('ka-note').textContent='🏆 BOSS VAINCU ! LA LÉGENDE LUCAS EST NÉE.'}
+        else if(arcadeScore>old){arcadeBest[arcadeMode]=arcadeScore;saveArcadeBest();$('ka-note').textContent='🏆 NOUVEAU RECORD ! '+arcadeScore+' points.'}
+        else $('ka-note').textContent='Défi terminé : '+arcadeScore+' points. '+(arcadeScore===old?'Record égalé !':'Tu peux faire mieux 😈');
+        $('ka-start').style.display='inline-block';$('ka-start').textContent='REJOUER';
+        $('ka-controls').hidden=arcadeMode!=='dodge';
+        $('ka-left').textContent='◀';$('ka-right').textContent='▶';
+      }
+      function moveLane(delta){
+        if(arcadeMode==='boss'){bossMove(delta);return}
+        if(arcadeMode!=='dodge'||!arcadeTick)return;
+        arcadeLane=Math.max(0,Math.min(4,arcadeLane+delta));
+        const player=arena.querySelector('.ka-player');if(player)player.style.left=((arcadeLane+.5)*20)+'%';
+      }
+      $('ka-left').addEventListener('click',()=>moveLane(-1));
+      $('ka-right').addEventListener('click',()=>moveLane(1));
+      document.addEventListener('keydown',e=>{
+        if(!arcade.classList.contains('kd-open'))return;
+        if(e.key==='ArrowLeft'){e.preventDefault();moveLane(-1)}
+        if(e.key==='ArrowRight'){e.preventDefault();moveLane(1)}
+      });
+      function startDodge(){
+        $('ka-start').style.display='none';
+        arena.innerHTML='';arcadeLane=2;arcadeTime=25;
+        const player=document.createElement('div');player.className='ka-player';player.textContent='🚀';player.style.left='50%';arena.appendChild(player);
+        $('ka-time').textContent='TEMPS : 25s';$('ka-note').textContent='ESQUIVE !';
+        arcadeSpawn=setInterval(()=>{
+          const lane=Math.floor(Math.random()*5),rock=document.createElement('div');
+          rock.className='ka-rock';rock.textContent=Math.random()>.5?'☄️':'🚀';rock.dataset.lane=lane;rock.style.left=((lane+.5)*20)+'%';rock.style.top='-40px';arena.appendChild(rock);
+        },560);
+        arcadeTick=setInterval(()=>{
+          arcadeTime-=.05;
+          arena.querySelectorAll('.ka-rock').forEach(rock=>{
+            const y=(parseFloat(rock.style.top)||-40)+3.6;rock.style.top=y+'px';
+            if(y>290&&Number(rock.dataset.lane)===arcadeLane&&arcadeTick){finishArcade();$('ka-note').textContent='💥 BOUM ! Tu as été touché.'}
+            if(y>345)rock.remove();
+          });
+          if(!arcadeTick)return;
+          arcadeScore+=1;updateArcadeScore();$('ka-time').textContent='TEMPS : '+Math.max(0,Math.ceil(arcadeTime))+'s';
+          if(arcadeTime<=0){arcadeScore+=100;finishArcade()}
+        },50);
+      }
+      function startPop(){
+        $('ka-start').style.display='none';
+        arena.innerHTML='';arcadeTime=20;arcadeHits=0;
+        $('ka-time').textContent='TEMPS : 20s';$('ka-note').textContent='FEU À VOLONTÉ !';
+        arcadeSpawn=setInterval(()=>{
+          const target=document.createElement('button');target.className='ka-target';target.setAttribute('aria-label','Cible');
+          target.style.left=(3+Math.random()*78)+'%';target.style.top=(5+Math.random()*72)+'%';
+          target.addEventListener('click',()=>{if(!arcadeTick)return;arcadeScore+=10+Math.min(20,arcadeHits);arcadeHits++;updateArcadeScore();target.remove();$('ka-note').textContent='🎯 Touché ! Combo x'+arcadeHits});
+          arena.appendChild(target);setTimeout(()=>target.remove(),950);
+        },620);
+        arcadeTick=setInterval(()=>{
+          arcadeTime-=.1;$('ka-time').textContent='TEMPS : '+Math.max(0,Math.ceil(arcadeTime))+'s';
+          if(arcadeTime<=0)finishArcade();
+        },100);
+      }
+      function startStop(){
+        arena.innerHTML='<div style="text-align:center;padding-top:45px;font-size:38px">🎯</div><div class="ka-meter"><div class="ka-center"></div><div class="ka-needle" id="ka-needle"></div></div><div style="text-align:center;color:#dbe5f9;font-size:12px;font-weight:900">ZONE VERTE = TIR PARFAIT</div>';
+        arcadeRound=0;arcadeScore=0;arcadeNeedle=0;arcadeDirection=1;
+        $('ka-time').textContent='TIRS : 0/5';$('ka-note').textContent='Appuie quand le viseur est au milieu.';$('ka-start').textContent='TIRER !';$('ka-start').style.display='inline-block';
+        arcadeTick=setInterval(()=>{
+          arcadeNeedle+=arcadeDirection*1.35;
+          if(arcadeNeedle>=100){arcadeNeedle=100;arcadeDirection=-1}
+          if(arcadeNeedle<=0){arcadeNeedle=0;arcadeDirection=1}
+          const needle=$('ka-needle');if(needle)needle.style.left=arcadeNeedle+'%';
+        },16);
+      }
+      $('ka-start').addEventListener('click',()=>{
+        if(arcadeMode==='dodge')startDodge();
+        else if(arcadeMode==='pop')startPop();
+        else if(arcadeMode==='boss'){
+          if(!arcadeTick)startBossRush();
+          else bossAttack();
+        }
+        else if(arcadeMode==='stop'){
+          if(arcadeTick){const precision=Math.max(0,100-Math.round(Math.abs(arcadeNeedle-50)*2));const points=precision>=90?100:precision>=70?60:precision>=40?30:10;arcadeScore+=points;arcadeRound++;updateArcadeScore();$('ka-time').textContent='TIRS : '+arcadeRound+'/5';$('ka-note').textContent=(precision>=90?'🎯 TIR PARFAIT ! ':precision>=70?'Bien joué ! ':'Ouille… ')+points+' points';clearInterval(arcadeTick);arcadeTick=null;if(arcadeRound>=5){finishArcade()}else{arcadeNeedle=0;arcadeDirection=1;arcadeTick=setInterval(()=>{arcadeNeedle+=arcadeDirection*1.35;if(arcadeNeedle>=100){arcadeNeedle=100;arcadeDirection=-1}if(arcadeNeedle<=0){arcadeNeedle=0;arcadeDirection=1}const n=$('ka-needle');if(n)n.style.left=arcadeNeedle+'%'},16)}}
+          else startStop();
+        }
+      });
+
+      let bossHp=100,bossPlayerHp=3,bossLane=1,bossAttackTimer=null,bossWarningTimer=null,bossCanAttack=true;
+      function updateBossHud(){
+        $('ka-time').textContent='VIES : '+('❤️'.repeat(Math.max(0,bossPlayerHp))||'0');
+        $('ka-score').textContent='BOSS : '+bossHp+'%';
+        const bar=$('ka-boss-health');if(bar)bar.style.width=bossHp+'%';
+      }
+      function bossMove(delta){
+        if(arcadeMode!=='boss'||!arcadeTick)return;
+        bossLane=Math.max(0,Math.min(2,bossLane+delta));
+        const player=$('ka-boss-player');if(player)player.style.left=((bossLane+.5)*33.333)+'%';
+      }
+      function bossAttack(){
+        if(!arcadeTick||!bossCanAttack)return;
+        bossCanAttack=false;
+        const damage=12+Math.floor(Math.random()*9);
+        bossHp=Math.max(0,bossHp-damage);updateBossHud();
+        $('ka-note').textContent='💥 IMPACT ! -'+damage+'% au boss.';
+        const boss=$('ka-boss');if(boss){boss.style.transform='scale(1.13)';setTimeout(()=>{if(boss.isConnected)boss.style.transform='scale(1)'},100)}
+        if(bossHp<=0){arcadeScore=1;finishArcade();$('ka-note').textContent='🏆 BOSS VAINCU ! TU AS SAUVÉ LE DERNIER BIOME.';return}
+        setTimeout(()=>bossCanAttack=true,430);
+      }
+      function bossStrike(){
+        if(!arcadeTick)return;
+        const lane=Math.floor(Math.random()*3),warning=$('ka-boss-warning');
+        warning.textContent='⚠️ ATTAQUE SUR LA VOIE '+(lane+1)+' !';
+        const target=$('ka-boss-lane-'+lane);if(target)target.style.background='#ff6b73';
+        bossWarningTimer=setTimeout(()=>{
+          if(!arcadeTick)return;
+          if(bossLane===lane){
+            bossPlayerHp--;warning.textContent='💥 TOUCHÉ ! CHANGE DE VOIE !';
+          }else warning.textContent='ESQUIVE RÉUSSIE !';
+          if(target)target.style.background='#ffffff12';
+          updateBossHud();
+          if(bossPlayerHp<=0){arcadeScore=0;finishArcade();$('ka-note').textContent='☠️ LE BOSS A GAGNÉ. RETENTE TA CHANCE.'}
+        },700);
+      }
+      function startBossRush(){
+        bossHp=100;bossPlayerHp=3;bossLane=1;bossCanAttack=true;
+        arena.innerHTML=`
+          <div style="text-align:center;padding:12px 0 2px"><div id="ka-boss" style="font-size:76px;line-height:1.2;filter:drop-shadow(0 0 18px #ff5a78)">👹</div><div style="font-size:10px;font-weight:900;letter-spacing:2px">LE ROI DU CHAOS</div></div>
+          <div class="ka-bossbar"><div id="ka-boss-health"></div></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:32px">
+            <div id="ka-boss-lane-0" style="height:90px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12"></div>
+            <div id="ka-boss-lane-1" style="height:90px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12"></div>
+            <div id="ka-boss-lane-2" style="height:90px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12"></div>
+          </div>
+          <div id="ka-boss-player" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:30px">🧍</div>
+          <div id="ka-boss-warning" class="ka-boss-warning"></div>`;
+        const controls=$('ka-controls');controls.hidden=false;$('ka-left').textContent='◀ ESQUIVER';$('ka-right').textContent='ESQUIVER ▶';
+        $('ka-start').style.display='inline-block';$('ka-start').textContent='ATTAQUER 💥';
+        $('ka-note').textContent='Déplace-toi pour éviter les attaques, puis contre-attaque !';
+        updateBossHud();
+        arcadeTick=setInterval(()=>{if(arcadeTick)bossStrike()},1650);
+      }
+
+      games.querySelectorAll('button[data-game]').forEach(button=>button.addEventListener('click',()=>showArcadeGame(button.dataset.game)));
+      let kdMaxRunning=false;
+      $('kd-max-level').addEventListener('click',()=>{
+        if(kdMaxRunning)return;
+        try{
+          callUnity('StatsManager','EarnMoney',1000000000);
+          kdMaxRunning=true;
+          $('kd-max-level').disabled=true;
+          $('kd-max-status').textContent='Préparation du stock ∞ M…';
+          const upgrades=[['UpgradeView','UpgradeBulletCount'],['UpgradeView','UpgradeBulletPower'],['UpgradeView','UpgradeCanonPower'],['StatsManager','UpgradeOfflineEarning']];
+          let group=0,done=0;
+          const runChunk=()=>{
+            try{
+              let chunk=0;
+              while(group<upgrades.length&&chunk<10){
+                callUnity(upgrades[group][0],upgrades[group][1]);
+                done++;chunk++;
+                if(done%100===0)group++;
+              }
+              $('kd-max-status').textContent='Demandes envoyées : '+done+'/400 · '+(group<4?upgrades[group]:'terminé');
+              if(group<upgrades.length){setTimeout(runChunk,40);}
+              else{
+                kdMaxRunning=false;$('kd-max-level').disabled=false;
+                $('kd-max-status').textContent='400 demandes envoyées. Vérifie les niveaux après la manche.';
+              }
+            }catch(error){
+              kdMaxRunning=false;$('kd-max-level').disabled=false;
+              $('kd-max-status').textContent='Arrêt après '+done+' demandes : '+(error.message||String(error));
+            }
+          };
+          runChunk();
+        }catch(error){$('kd-max-status').textContent=error.message||String(error)}
+      });
+      let data={tickets:1,wins:0,rewards:[]};
+      try{
+        const previous=JSON.parse(localStorage.getItem(key)||localStorage.getItem('kdLucasAdmin_v1')||'{}');
+        data={...data,...previous};
+        // Migration : garantit un tour initial dans la nouvelle roue réelle.
+        if(!data.kdRealWheelV1){data.tickets=Math.max(1,Number(data.tickets)||0);data.kdRealWheelV1=true;}
+      }catch(e){}
+      const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}};
+      const refresh=()=>{
+        $('kd-tickets').textContent=data.tickets;
+        $('kd-wins').textContent=data.wins;
+        $('kd-wheel-status').textContent=data.tickets+' tour'+(data.tickets>1?'s':'')+' disponible'+(data.tickets>1?'s':'');
+        $('kd-spin').disabled=data.tickets<1||spinning;
+      };
+      function refreshUnityStatus(){
+        const status=$('kd-unity-status');
+        const ready=!!(window.kdUnityBridge&&window.kdUnityBridge.ready());
+        status.textContent=ready?'Pont Unity disponible · commandes possibles':'Unity pas encore prêt · attends le chargement';
+        status.style.color=ready?'#8ee6a5':'#ffd27a';
+      }
+      $('kd-unity-check').addEventListener('click',refreshUnityStatus);
+      const open=()=>{backdrop.classList.add('kd-open');backdrop.setAttribute('aria-hidden','false');login.hidden=false;dash.hidden=true;pin='';drawDots();};
+      const close=()=>{backdrop.classList.remove('kd-open');backdrop.setAttribute('aria-hidden','true');pin='';};
+      function drawDots(){[...$('kd-dots').children].forEach((d,i)=>d.classList.toggle('on',i<pin.length));}
+      function digit(n){if(pin.length>=4)return;pin+=n;drawDots();if(pin.length===4){if(pin==='5678'){login.hidden=true;dash.hidden=false;refresh();refreshUnityStatus()}else{$('kd-pin-error').textContent='Code incorrect';setTimeout(()=>{pin='';drawDots();$('kd-pin-error').textContent=''},650)}}}
+      // Accès discret : double-clic / double-tap dans la zone du compteur de munitions (haut gauche).
+      const inAmmoZone=(x,y)=>x>=0&&y>=0&&x<Math.min(230,innerWidth*.45)&&y<Math.min(145,innerHeight*.24);
+      document.addEventListener('dblclick',e=>{
+        if(inAmmoZone(e.clientX,e.clientY)){
+          e.preventDefault();e.stopPropagation();open();
+        }
+      },true);
+      let lastAmmoTap=0,lastAmmoPoint=null;
+      document.addEventListener('touchend',e=>{
+        const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+        const now=Date.now(),point={x:t.clientX,y:t.clientY};
+        if(inAmmoZone(point.x,point.y)&&lastAmmoTap&&now-lastAmmoTap<520&&lastAmmoPoint&&Math.hypot(point.x-lastAmmoPoint.x,point.y-lastAmmoPoint.y)<34){
+          e.preventDefault();e.stopPropagation();lastAmmoTap=0;lastAmmoPoint=null;open();return;
+        }
+        lastAmmoTap=inAmmoZone(point.x,point.y)?now:0;lastAmmoPoint=lastAmmoTap?point:null;
+      },{capture:true,passive:false});
+      $('kd-close').addEventListener('click',close);
+      $('kd-lock').addEventListener('click',open);
+      backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
+      $('kd-pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n)digit(b.dataset.n);if(b.dataset.a==='clear'){pin='';drawDots()}if(b.dataset.a==='back'){pin=pin.slice(0,-1);drawDots()}});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();closeBonusMenu();arcadeClose();}if(backdrop.classList.contains('kd-open')&&!login.hidden){if(/^[0-9]$/.test(e.key))digit(e.key);if(e.key==='Backspace'){pin=pin.slice(0,-1);drawDots()}}});
+      const prizes=[
+        {name:'+100 000 argent',weight:45,apply:()=>callUnity('StatsManager','EarnMoney',100000)},
+        {name:'+1 000 000 argent',weight:25,apply:()=>callUnity('StatsManager','EarnMoney',1000000)},
+        {name:'Arme aléatoire',weight:15,apply:()=>{const w=kdWeapons[Math.floor(Math.random()*kdWeapons.length)];callUnity('StatsManager','ChooseGun',w);return w;}},
+        {name:'+5 000 000 argent',weight:15,apply:()=>callUnity('StatsManager','EarnMoney',5000000)}
+      ];
+      $('kd-spin').addEventListener('click',()=>{
+        if(spinning||data.tickets<1)return;
+        if(!window.kdUnityBridge||!window.kdUnityBridge.ready()){
+          $('kd-result').textContent='Unity n’est pas encore prêt : aucun tour consommé.';
+          return;
+        }
+        spinning=true;data.tickets--;save();refresh();
+        const total=prizes.reduce((a,p)=>a+p.weight,0);let r=Math.random()*total,prize=prizes[0];
+        for(const p of prizes){r-=p.weight;if(r<=0){prize=p;break}}
+        $('kd-wheel').style.transform='rotate('+(1440+Math.floor(Math.random()*360))+'deg)';
+        $('kd-result').textContent='La roue tourne…';
+        setTimeout(()=>{
+          try{
+            const detail=prize.apply();
+            data.wins++;data.rewards.unshift(prize.name);data.rewards=data.rewards.slice(0,20);
+            save();
+            $('kd-result').textContent='🎉 '+prize.name+(detail?' · '+detail:'')+' · commande envoyée au jeu.';
+          }catch(error){
+            data.tickets++;
+            save();
+            $('kd-result').textContent='Erreur : '+(error.message||String(error))+' · tour remboursé.';
+          }
+          spinning=false;refresh();
+        },2900);
+      });
+      refresh();
+      setTimeout(()=>$('creator-credit').classList.add('kd-fade'),4200);
+    })();
+  </script>
+
+  <script>
+    const debugBox=document.getElementById('debug-errors');
+    function reportProblem(label,detail){const line='['+label+'] '+String(detail||'Erreur sans détail');console.error(line);}
+    window.addEventListener('error',e=>reportProblem('JavaScript',(e.message||'Erreur')+(e.filename?' '+e.filename+':'+e.lineno+':'+(e.colno||0):'')));
+    window.addEventListener('unhandledrejection',e=>reportProblem('Promise',e.reason&&(e.reason.stack||e.reason.message)||e.reason));
+    var progressElement=document.getElementById('progress_fill');
+    var container=document.getElementById('unity-container');
+    var canvas=document.getElementById('unity-canvas');
+    var loadingBar=document.querySelector('#loadingBlock');
+    var progress_text=document.querySelector('.gameloader-progress-info');
+    var script=document.createElement('script');script.src=loaderUrl;
+    script.onerror=()=>reportProblem('Loader','Impossible de charger '+script.src);
+    script.onload=()=>{
+      if(typeof createUnityInstance!=='function'){reportProblem('Unity','createUnityInstance introuvable');return;}
+      config.showBanner=(message,type)=>reportProblem(type||'Unity',message);
+      createUnityInstance(canvas,config,p=>{
+        progressElement.style.width=(100*p)+'%';
+        progress_text.innerText=p>=.99?'Initialisation du jeu…':'Téléchargement : '+Math.round(p*100)+'%';
+      }).then(unityInstance=>{
+        window.unityInstance=unityInstance;
+        // Pont Unity centralisé : aucune commande n'est envoyée automatiquement.
+        // Les cibles StatsManager, GameManager, UpgradeView, SkinView, RewardView, ScoreView et BulletView ont été vérifiées dans la scène.
+        window.kdUnityBridge={
+          ready(){return !!(window.unityInstance&&typeof window.unityInstance.SendMessage==='function');},
+          send(gameObject,method,parameter){
+            if(!this.ready()) throw new Error('Instance Unity ou SendMessage indisponible');
+            if(typeof gameObject!=='string'||!gameObject.trim()||typeof method!=='string'||!method.trim()) throw new TypeError('Cible Unity invalide');
+            return arguments.length>=3
+              ? window.unityInstance.SendMessage(gameObject,method,parameter)
+              : window.unityInstance.SendMessage(gameObject,method);
+          }
+        };
+        container.style.display='block';loadingBar.style.display='none';window.focus();
+      }).catch(error=>reportProblem('Démarrage Unity',error&&(error.stack||error.message)||error));
+    };
+    document.body.appendChild(script);
+    function firebaseSetUserProperties(){}
+    function firebaseLogEvent(){}
+    function firebaseLogEventParameter(){}
+  </script>
+</body>
+</html>
