@@ -1,0 +1,1 @@
+Les fichiers Unity .unityweb sont conservés compressés. Le loader Unity les décompresse automatiquement dans le navigateur. Publier le contenu de kickback-dash-remake à la racine de GitHub Pages.
