@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<?xml encoding="UTF-8"><html lang="en-us">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+	<link rel="stylesheet" href="css/game.css">
+	<meta name="robots" content="noindex, nofollow">
+	<link rel="canonical" href="https://azgames.io/kickback-dash">
+	<link href="css/css2.css" rel="stylesheet">
+	<title>Kickback Dash</title>
+	<meta name="description" content="">
+	<style type="text/css">
+		.jss1:before {
+			top: 0;
+			width: 100%;
+			filter: blur(16px);
+			height: 100%;
+			content: "";
+			display: block;
+			opacity: .5;
+			z-index: 0;
+			position: absolute;
+			background-size: cover;
+			background-image: url("images/loading.png")
+		}
+	</style> 
+	 
+	<script>
+		// Configuration Unity locale : chemins relatifs au dépôt GitHub Pages.
+		var buildUrl = "Build";
+		var loaderUrl = buildUrl + "/kickback-dash-v25082801.loader.js";
+		var config = {
+			dataUrl: buildUrl + "/kickback-dash-v25082801.data.unityweb",
+			frameworkUrl: buildUrl + "/kickback-dash-v25082801.framework.js.unityweb",
+			codeUrl: buildUrl + "/kickback-dash-v25082801.wasm.unityweb",
+			streamingAssetsUrl: "25082801/StreamingAssets",
+			companyName: "azgames.io",
+			productName: "Kickback Dash",
+			productVersion: "25082801",
+			pubId: "",
+			gameId: "kickback-dash",
+			eventLog: false,
+			buildAPI: "https://event.azgame.io/apiaz/event",
+			enableMoreGame: "no",
+			enablePromotion: false,
+			gdHost: false,
+			sdkType: "local"
+		};
+		// Compatibilite avec les appels internes du framework Unity au SDK GmSoft.
+		// Le SDK public est volontairement absent : aucune publicite ni redirection.
+		var GMSOFT_OPTIONS = window.GMSOFT_OPTIONS = {
+			enableAds: false,
+			enablePromotion: false,
+			enableMoreGame: "no",
+			sdkType: "local",
+			gameId: "kickback-dash"
+		};
+	</script>
+
+	<style>
+		html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#000; }
+		#unity-container { position:fixed !important; inset:0; width:100vw; height:100vh; height:100dvh; background:#000; }
+		#unity-canvas { position:absolute; inset:0; width:100% !important; height:100% !important; display:block; background:#000; }
+		#debug-errors { display:none; position:fixed; z-index:999999; left:8px; right:8px; bottom:8px; max-height:45vh; overflow:auto; padding:12px; border:2px solid #ff6464; border-radius:8px; background:rgba(20,0,0,.96); color:#fff; font:13px/1.4 monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+	</style>
+
+</head>
+
+<body>
+<div id="debug-errors" role="alert"></div>
+<div id="unity-container" style="display: none;">
+	<canvas id="unity-canvas"></canvas> 
+</div>
+<div id="loadingBlock" style="">
+	<div class="jss31 jss34 jss1">
+	<div style="position: absolute; font-family: Arial, Helvetica, sans-serif;	bottom: 10px; right: 10px; font-size: 18px; color: #ffffff; opacity: 0.5;">25082801</div>
+		<div class="spinner"></div>
+		<div class="jss31 jss34 jss48" style="flex: 1 1 0%;">
+			<div class="jss32">
+				<div class="jss7 jss9 jss20 jss3">
+					<div class="jss125">
+						<div class="jss123">
+						 <img src="images/logo.png">
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!--PRODUCT_VERSION:25082801END-->
+		<div class="jss31 jss34" style="flex: 3 1 0%;">
+			<div class="jss32">
+				<div class="jss31 jss34 jss39 jss50 gameloader">
+					<div class="jss32">
+						<div class="gameloader-game-name">Kickback Dash</div>
+					</div>
+					<div class="jss32">
+						<div class="jss32 gameloader-logo">
+							<img id="game-logo" src="images/loading.png">
+						</div>
+					</div>
+					<div class="jss32">
+						<div>
+							<div class="gameloader-progressbar">
+								<div class="gameloader-progressbar-progress" id="progress_fill" style="width: 0%;"></div>
+							</div>
+							<div class="gameloader-progress-info">Game Loading...</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+	<script>
+		const debugBox = document.getElementById('debug-errors');
+		function reportProblem(label, detail) {
+			debugBox.style.display = 'block';
+			const line = '[' + label + '] ' + String(detail || 'Erreur sans détail');
+			debugBox.textContent += (debugBox.textContent ? '\n\n' : '') + line;
+			console.error(line);
+		}
+		window.addEventListener('error', e => reportProblem('JavaScript', (e.message || 'Erreur') + (e.filename ? '\n' + e.filename + ':' + e.lineno + ':' + (e.colno || 0) : '') + (e.error && e.error.stack ? '\n' + e.error.stack : '')));
+		window.addEventListener('unhandledrejection', e => reportProblem('Promise', e.reason && (e.reason.stack || e.reason.message) || e.reason));
+		var progressElement = document.getElementById('progress_fill');
+		var container = document.getElementById('unity-container');
+		var canvas = document.getElementById('unity-canvas');
+		var loadingBar = document.querySelector('#loadingBlock');
+		var progress_text = document.querySelector('.gameloader-progress-info');
+		var script = document.createElement('script');
+		script.src = loaderUrl;
+		script.onerror = () => reportProblem('Loader', 'Impossible de charger ' + script.src);
+		script.onload = () => {
+			if (typeof createUnityInstance !== 'function') { reportProblem('Unity', 'Le loader est chargé, mais createUnityInstance est introuvable.'); return; }
+			config.showBanner = (message, type) => reportProblem(type || 'Unity', message);
+			createUnityInstance(canvas, config, (progress) => {
+				progressElement.style.width = (100 * progress) + '%';
+				progress_text.innerText = progress >= .99 ? 'Initialisation du jeu…' : 'Téléchargement : ' + Math.round(progress * 100) + '%';
+			}).then((unityInstance) => {
+				window.unityInstance = unityInstance;
+				container.style.display = 'block';
+				loadingBar.style.display = 'none';
+				window.focus();
+			}).catch((error) => { reportProblem('Démarrage Unity', error && (error.stack || error.message) || error); });
+		};
+		document.body.appendChild(script);
+	</script>
+	<script>
+		// Local standalone build: Firebase analytics is intentionally disabled.
+		function firebaseSetUserProperties() {}
+		function firebaseLogEvent() {}
+		function firebaseLogEventParameter() {}
+	</script>
+</body>
+</html>
