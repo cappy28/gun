@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<?xml encoding="UTF-8">
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; connect-src 'self' https://event.azgame.io https://*.firebaseio.com https://*.googleapis.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; frame-src 'self' blob: data:;">
+  <title>Kickback Dash — Lucas</title>
+  <link rel="stylesheet" href="css/game.css">
+  <link href="css/css2.css" rel="stylesheet">
+  <style>
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+    #unity-container{position:fixed!important;inset:0;width:100vw;height:100vh;height:100dvh;background:#000}
+    #unity-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;background:#000}
+    #debug-errors{display:none!important}
+    #creator-credit{position:fixed;z-index:9000;top:14px;left:50%;transform:translateX(-50%);padding:8px 13px;border:1px solid #ffffff35;border-radius:999px;background:#10131bd9;color:#fff;font:600 12px/1.2 Arial,sans-serif;letter-spacing:.25px;pointer-events:none;opacity:1;transition:opacity .7s}
+    #creator-credit.kd-fade{opacity:0}
+    #kd-admin-open{position:fixed;z-index:10001;right:12px;top:12px;border:1px solid #ffffff40;border-radius:999px;padding:9px 13px;background:#111827e8;color:#fff;font:800 11px Arial,sans-serif;letter-spacing:1px;box-shadow:0 4px 18px #0006;cursor:pointer}
+    #kd-admin-backdrop{display:none;position:fixed;z-index:10000;inset:0;align-items:center;justify-content:center;padding:14px;background:#070a12c9;backdrop-filter:blur(8px);font-family:Arial,sans-serif;color:#f5f7fb}
+    #kd-admin-backdrop.kd-open{display:flex}
+    .kd-shell{position:relative;width:min(100%,470px);max-height:92dvh;overflow:auto;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(160deg,#1c2433,#10151f 70%);box-shadow:0 24px 80px #000a;padding:22px}
+    .kd-close{position:absolute;right:14px;top:12px;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff14;color:#fff;font-size:23px;cursor:pointer}
+    .kd-brand{font-size:11px;font-weight:900;letter-spacing:2px;color:#aab7ca}
+    .kd-brand b{color:#fff}
+    .kd-kicker{margin:24px 0 7px;color:#91a5ff;font-size:10px;font-weight:900;letter-spacing:2px}
+    .kd-shell h2{margin:0 0 7px;font-size:27px}
+    .kd-sub{margin:0;color:#a8b2c2;font-size:13px;line-height:1.45}
+    .kd-pin-dots{display:flex;justify-content:center;gap:14px;margin:22px 0}
+    .kd-pin-dots i{width:12px;height:12px;border:2px solid #758198;border-radius:50%}
+    .kd-pin-dots i.on{background:#91a5ff;border-color:#91a5ff}
+    .kd-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:290px;margin:auto}
+    .kd-pad button{height:47px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff0d;color:#fff;font-size:17px;font-weight:800}
+    .kd-error{height:18px;text-align:center;color:#ff8c9a;font-size:12px;margin:12px 0 0}
+    .kd-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:17px 0}
+    .kd-stat,.kd-card{border:1px solid #ffffff16;border-radius:14px;background:#ffffff09;padding:13px}
+    .kd-stat small,.kd-label{display:block;color:#9eabc0;font-size:9px;font-weight:900;letter-spacing:1.3px}
+    .kd-stat strong{display:block;margin-top:5px;font-size:22px}
+    .kd-card{margin-top:10px}
+    .kd-card h3{margin:0 0 6px;font-size:14px}
+    .kd-card p{margin:0;color:#aab5c5;font-size:11px;line-height:1.45}
+    .kd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+    .kd-btn{border:0;border-radius:11px;padding:10px 13px;background:#8295ff;color:#101626;font-weight:900;font-size:11px;cursor:pointer}
+    .kd-btn.secondary{background:#ffffff12;color:#e8edf7;border:1px solid #ffffff1a}
+    .kd-btn:disabled{opacity:.42;cursor:not-allowed}
+    .kd-status{font-size:10px;color:#ffc978;font-weight:800}
+    .kd-wheel{width:174px;height:174px;border-radius:50%;margin:15px auto;background:conic-gradient(#7e91ff 0 45deg,#f3b95f 45deg 90deg,#4dc6a5 90deg 135deg,#d47de8 135deg 180deg,#7e91ff 180deg 225deg,#f3b95f 225deg 270deg,#4dc6a5 270deg 315deg,#d47de8 315deg);border:7px solid #f4f6ff;box-shadow:0 8px 25px #0007;position:relative;transition:transform 2.8s cubic-bezier(.12,.75,.12,1)}
+    .kd-wheel:after{content:"";position:absolute;left:50%;top:50%;width:35px;height:35px;transform:translate(-50%,-50%);border-radius:50%;background:#111827;border:3px solid #fff}
+    .kd-result{text-align:center;min-height:18px;color:#dce4ff;font-size:12px;font-weight:800}
+    .kd-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff16;margin-top:17px;padding-top:13px;color:#7f8ba0;font-size:9px;letter-spacing:1px}
+    @media(max-width:420px){.kd-shell{padding:19px}.kd-shell h2{font-size:24px}}
+  </style>
+  <script>
+    var buildUrl="Build";
+    var loaderUrl=buildUrl+"/kickback-dash-v25082801.loader.js";
+    var config={
+      dataUrl:buildUrl+"/kickback-dash-v25082801.data.unityweb",
+      frameworkUrl:buildUrl+"/kickback-dash-v25082801.framework.js.unityweb",
+      codeUrl:buildUrl+"/kickback-dash-v25082801.wasm.unityweb",
+      streamingAssetsUrl:"25082801/StreamingAssets",
+      companyName:"azgames.io",productName:"Kickback Dash",productVersion:"25082801",
+      pubId:"",gameId:"kickback-dash",eventLog:false,
+      buildAPI:"https://event.azgame.io/apiaz/event",enableMoreGame:"no",
+      enablePromotion:false,gdHost:false,sdkType:"local"
+    };
+  </script>
+  <script id="gmsoft-jssdk"></script>
+</head>
+<body>
+  <div id="creator-credit">Une création de Lucas</div>
+  <button id="kd-admin-open" type="button">ADMIN</button>
+  <div id="debug-errors" role="alert"></div>
+  <div id="unity-container" style="display:none"><canvas id="unity-canvas"></canvas></div>
+  <div id="loadingBlock">
+    <div class="jss31 jss34 jss1">
+      <div style="position:absolute;font-family:Arial;bottom:10px;right:10px;font-size:18px;color:#fff;opacity:.5">25082801</div>
+      <div class="spinner"></div>
+      <div class="jss31 jss34 jss48" style="flex:1 1 0%">
+        <div class="jss32"><div class="jss7 jss9 jss20 jss3"><div class="jss125"><div class="jss123"><img src="images/logo.png"></div></div></div></div>
+      </div>
+      <div class="jss31 jss34" style="flex:3 1 0%">
+        <div class="jss32"><div class="jss31 jss34 jss39 jss50 gameloader">
+          <div class="jss32"><div class="gameloader-game-name">Kickback Dash</div></div>
+          <div class="jss32"><div class="jss32 gameloader-logo"><img id="game-logo" src="images/loading.png"></div></div>
+          <div class="jss32"><div><div class="gameloader-progressbar"><div class="gameloader-progressbar-progress" id="progress_fill" style="width:0%"></div></div><div class="gameloader-progress-info">Game Loading...</div></div></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="kd-admin-backdrop" aria-hidden="true">
+    <section class="kd-shell" role="dialog" aria-modal="true" aria-label="Console administrateur">
+      <button class="kd-close" id="kd-close" aria-label="Fermer">×</button>
+      <div class="kd-brand">KICKBACK DASH <b>· CONSOLE PRIVÉE</b></div>
+      <div id="kd-login">
+        <div class="kd-kicker">ACCÈS ADMINISTRATEUR</div>
+        <h2>Bienvenue Lucas</h2>
+        <p class="kd-sub">Entre ton code à quatre chiffres pour ouvrir les outils.</p>
+        <div class="kd-pin-dots" id="kd-dots"><i></i><i></i><i></i><i></i></div>
+        <div class="kd-pad" id="kd-pad">
+          <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
+          <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
+          <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
+          <button data-a="clear">EFFACER</button><button data-n="0">0</button><button data-a="back">⌫</button>
+        </div>
+        <div class="kd-error" id="kd-pin-error"></div>
+      </div>
+      <div id="kd-dashboard" hidden>
+        <div class="kd-kicker">ESPACE ADMINISTRATEUR</div>
+        <h2>Centre de contrôle</h2>
+        <p class="kd-sub">Les outils visuels sont prêts. Les commandes qui modifient réellement le gameplay attendent encore leur connexion au moteur Unity.</p>
+        <div class="kd-stats">
+          <div class="kd-stat"><small>ROUES DISPONIBLES</small><strong id="kd-tickets">1</strong></div>
+          <div class="kd-stat"><small>RÉCOMPENSES GAGNÉES</small><strong id="kd-wins">0</strong></div>
+        </div>
+        <div class="kd-card">
+          <h3>🎡 Roue de récompenses</h3>
+          <p>Prototype jouable : teste les récompenses et leur sauvegarde sur cet appareil. Le déclenchement automatique à chaque partie et tous les 500 mètres sera relié quand nous aurons accès aux événements de progression du jeu.</p>
+          <div class="kd-wheel" id="kd-wheel"></div>
+          <div class="kd-result" id="kd-result">Une roue gratuite est disponible.</div>
+          <div class="kd-row"><span class="kd-status" id="kd-wheel-status">1 tour gratuit</span><button class="kd-btn" id="kd-spin">LANCER LA ROUE</button></div>
+        </div>
+        <div class="kd-card">
+          <h3>⭐ Niveau maximum</h3>
+          <p>Fonction demandée : passer au niveau maximum dans le vrai jeu.</p>
+          <div class="kd-row"><span class="kd-status">Connexion Unity à faire</span><button class="kd-btn secondary" disabled>À venir</button></div>
+        </div>
+        <div class="kd-card">
+          <h3>💥 Tir traversant</h3>
+          <p>Une balle qui traverse toute la map. Nécessite de modifier les paramètres de projectile et de collision du jeu.</p>
+          <div class="kd-row"><span class="kd-status">Connexion Unity à faire</span><button class="kd-btn secondary" disabled>À venir</button></div>
+        </div>
+        <div class="kd-card">
+          <h3>🎨 Apparence des pistolets</h3>
+          <p>Choix de skins à ajouter après identification des modèles et textures disponibles.</p>
+          <div class="kd-row"><span class="kd-status">Assets à identifier</span><button class="kd-btn secondary" disabled>À venir</button></div>
+        </div>
+        <div class="kd-foot"><span>ADMIN LOCAL · 5678</span><button class="kd-btn secondary" id="kd-lock">VERROUILLER</button></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      const $=id=>document.getElementById(id);
+      const backdrop=$('kd-admin-backdrop'),login=$('kd-login'),dash=$('kd-dashboard');
+      let pin='',spinning=false;
+      const key='kdLucasAdmin_v1';
+      let data={tickets:1,wins:0,rewards:[]};
+      try{data={...data,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){}
+      const save=()=>localStorage.setItem(key,JSON.stringify(data));
+      const refresh=()=>{
+        $('kd-tickets').textContent=data.tickets;
+        $('kd-wins').textContent=data.wins;
+        $('kd-wheel-status').textContent=data.tickets+' tour'+(data.tickets>1?'s':'')+' disponible'+(data.tickets>1?'s':'');
+        $('kd-spin').disabled=data.tickets<1||spinning;
+      };
+      const open=()=>{backdrop.classList.add('kd-open');backdrop.setAttribute('aria-hidden','false');login.hidden=false;dash.hidden=true;pin='';drawDots();};
+      const close=()=>{backdrop.classList.remove('kd-open');backdrop.setAttribute('aria-hidden','true');pin='';};
+      function drawDots(){[...$('kd-dots').children].forEach((d,i)=>d.classList.toggle('on',i<pin.length));}
+      function digit(n){if(pin.length>=4)return;pin+=n;drawDots();if(pin.length===4){if(pin==='5678'){login.hidden=true;dash.hidden=false;refresh()}else{$('kd-pin-error').textContent='Code incorrect';setTimeout(()=>{pin='';drawDots();$('kd-pin-error').textContent=''},650)}}}
+      $('kd-admin-open').addEventListener('click',open);
+      $('kd-close').addEventListener('click',close);
+      $('kd-lock').addEventListener('click',open);
+      backdrop.addEventListener('click',e=>{if(e.target===backdrop)close()});
+      $('kd-pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n)digit(b.dataset.n);if(b.dataset.a==='clear'){pin='';drawDots()}if(b.dataset.a==='back'){pin=pin.slice(0,-1);drawDots()}});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(backdrop.classList.contains('kd-open')&&!login.hidden){if(/^[0-9]$/.test(e.key))digit(e.key);if(e.key==='Backspace'){pin=pin.slice(0,-1);drawDots()}}});
+      const prizes=[{name:'+100 mètres (démo)',weight:30},{name:'Bonus x2 (démo)',weight:20},{name:'+500 mètres (démo)',weight:10},{name:'Petit bonus (démo)',weight:25},{name:'Super bonus (démo)',weight:5},{name:'+50 mètres (démo)',weight:10}];
+      $('kd-spin').addEventListener('click',()=>{
+        if(spinning||data.tickets<1)return;
+        spinning=true;data.tickets--;refresh();
+        const total=prizes.reduce((a,p)=>a+p.weight,0);let r=Math.random()*total,prize=prizes[0];
+        for(const p of prizes){r-=p.weight;if(r<=0){prize=p;break}}
+        $('kd-wheel').style.transform='rotate('+(1440+Math.floor(Math.random()*360))+'deg)';
+        $('kd-result').textContent='La roue tourne…';
+        setTimeout(()=>{
+          data.wins++;data.rewards.unshift(prize.name);data.rewards=data.rewards.slice(0,20);
+          if(prize.name.includes('mètres'))data.demoMeters=(data.demoMeters||0)+Number(prize.name.match(/\d+/)?.[0]||0);
+          save();$('kd-result').textContent='🎉 Récompense : '+prize.name;
+          spinning=false;refresh();
+        },2900);
+      });
+      refresh();
+      setTimeout(()=>$('creator-credit').classList.add('kd-fade'),4200);
+    })();
+  </script>
+
+  <script>
+    const debugBox=document.getElementById('debug-errors');
+    function reportProblem(label,detail){const line='['+label+'] '+String(detail||'Erreur sans détail');console.error(line);}
+    window.addEventListener('error',e=>reportProblem('JavaScript',(e.message||'Erreur')+(e.filename?' '+e.filename+':'+e.lineno+':'+(e.colno||0):'')));
+    window.addEventListener('unhandledrejection',e=>reportProblem('Promise',e.reason&&(e.reason.stack||e.reason.message)||e.reason));
+    var progressElement=document.getElementById('progress_fill');
+    var container=document.getElementById('unity-container');
+    var canvas=document.getElementById('unity-canvas');
+    var loadingBar=document.querySelector('#loadingBlock');
+    var progress_text=document.querySelector('.gameloader-progress-info');
+    var script=document.createElement('script');script.src=loaderUrl;
+    script.onerror=()=>reportProblem('Loader','Impossible de charger '+script.src);
+    script.onload=()=>{
+      if(typeof createUnityInstance!=='function'){reportProblem('Unity','createUnityInstance introuvable');return;}
+      config.showBanner=(message,type)=>reportProblem(type||'Unity',message);
+      createUnityInstance(canvas,config,p=>{
+        progressElement.style.width=(100*p)+'%';
+        progress_text.innerText=p>=.99?'Initialisation du jeu…':'Téléchargement : '+Math.round(p*100)+'%';
+      }).then(unityInstance=>{
+        window.unityInstance=unityInstance;container.style.display='block';loadingBar.style.display='none';window.focus();
+      }).catch(error=>reportProblem('Démarrage Unity',error&&(error.stack||error.message)||error));
+    };
+    document.body.appendChild(script);
+    function firebaseSetUserProperties(){}
+    function firebaseLogEvent(){}
+    function firebaseLogEventParameter(){}
+  </script>
+</body>
+</html>
