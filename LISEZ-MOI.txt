@@ -1,0 +1,7 @@
+KICKBACK DASH - BUILD LOCAL
+
+Publier le CONTENU de ce dossier a la racine du depot GitHub Pages.
+Ne pas renommer Build (B majuscule).
+Le fichier index.html conserve la structure et les scripts de la page originale; les fichiers Unity sont servis depuis ./Build/.
+
+Note: certaines fonctions en ligne du site d'origine peuvent rester indisponibles sur un autre domaine. Le jeu peut aussi necessiter des ressources StreamingAssets qui ne figuraient pas dans les archives recuperees.
